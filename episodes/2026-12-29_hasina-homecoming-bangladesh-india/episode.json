@@ -1,0 +1,79 @@
+{
+  "id": "2026-12-29_hasina-homecoming-bangladesh-india",
+  "date": "2026-12-29",
+  "title": "Why Bangladesh Blocked Sheikh Hasina's Return",
+  "description": "Sheikh Hasina's foiled attempt to return to Bangladesh has reignited diplomatic tensions and tested India's regional strategy.\n\n- Bangladesh slams Hasina's return bid\n- Extradition demands renewed\n- Tests India's policy on Dhaka\n\nFollow for one simple daily news explainer.\n\n#Shorts #CurrentAffairs #NewsExplained #A24Creations #Bangladesh #SheikhHasina #IndiaNews #Geopolitics #WorldNews",
+  "tags": [
+    "Bangladesh",
+    "Sheikh Hasina",
+    "India",
+    "Extradition",
+    "Awami League",
+    "Geopolitics",
+    "Current Affairs",
+    "South Asia"
+  ],
+  "thumbnail_scene": 0,
+  "thumbnail_headline": "HASINA'S RETURN\nBLOCKED",
+  "thumbnail_subhead": "DHAKA DEMANDS EXTRADITION",
+  "sources": [
+    "The Hindu",
+    "BBC World News"
+  ],
+  "scenes": [
+    {
+      "image": "assets/scene_1.jpg",
+      "badge": "BREAKING EXPLAINED",
+      "badge_color": "danger",
+      "headline": "Hasina's Return\nBlocked",
+      "stat": "EXTRADITION DEMANDED",
+      "narration": "Why did Bangladesh just slam Sheikh Hasina's sudden attempt to return, putting regional diplomacy on high alert?",
+      "zoom": "in"
+    },
+    {
+      "image": "assets/scene_2.jpg",
+      "badge": "THE CORE EVENT",
+      "badge_color": "secondary",
+      "headline": "Dhaka Rejects\nHomecoming Bid",
+      "stat": "NEW DELHI TIES TESTED",
+      "narration": "Bangladesh strongly opposed her voluntary return bid and officially renewed its demand for her extradition from India.",
+      "zoom": "out"
+    },
+    {
+      "image": "assets/scene_3.jpg",
+      "badge": "THE TRIGGER",
+      "badge_color": "accent",
+      "headline": "Political Shift\nIn Dhaka",
+      "stat": "AWAMI LEAGUE IN FOCUS",
+      "narration": "This political showdown directly exposes India's delicate diplomatic bet on the Awami League after recent regime changes.",
+      "zoom": "in"
+    },
+    {
+      "image": "assets/scene_4.jpg",
+      "badge": "THE RESPONSE",
+      "badge_color": "secondary",
+      "headline": "Normal Course\nSays New Delhi",
+      "stat": "MEA DIPLOMATIC STANCE",
+      "narration": "India's Ministry of External Affairs described her travel actions as a normal course to pursue amid ongoing requests.",
+      "zoom": "out"
+    },
+    {
+      "image": "assets/scene_5.jpg",
+      "badge": "BIGGER PICTURE",
+      "badge_color": "danger",
+      "headline": "High Stakes\nFor Neighbors",
+      "stat": "BILATERAL TIES STRAINED",
+      "narration": "The foiled homecoming significantly tests bilateral ties between New Delhi and Dhaka as leaders navigate complex regional security.",
+      "zoom": "in"
+    },
+    {
+      "image": "assets/scene_6.jpg",
+      "badge": "WHAT NEXT",
+      "badge_color": "accent",
+      "headline": "Watch Next\nUpdates",
+      "stat": "STAY INFORMED DAILY",
+      "narration": "Watch how diplomatic channels handle this extradition request. Follow for one simple daily news explainer.",
+      "zoom": "out"
+    }
+  ]
+}
