@@ -48,10 +48,22 @@ Outputs land in `episodes/<episode>/output/`:
 
 **Option A — Manual (zero setup):** Upload `output/short.mp4` in YouTube Studio and paste from `output/metadata.txt`.
 
-**Option B — Automated via YouTube Data API v3:**
+**Option B — Automated via GitHub Actions + YouTube Data API v3:**
+This repo includes [`.github/workflows/upload_short.yml`](.github/workflows/upload_short.yml), which automatically uploads any newly pushed `episodes/*/output/short.mp4` to YouTube (and skips cleanly until your secrets are added).
+
 1. Enable **YouTube Data API v3** in Google Cloud Console.
-2. Create an **OAuth 2.0 Desktop App** client and download `client_secrets.json` into the repo root (git-ignored).
-3. Run (defaults to `private` so you can review before publishing):
+2. Configure the **OAuth consent screen** (add yourself as a test user, or publish to *Production* so your refresh token doesn't expire every 7 days).
+3. Create an **OAuth 2.0 Desktop App** client, download the JSON, and save it locally as `client_secrets.json` in the repo root (git-ignored — never commit it!).
+4. Run once on your computer to sign in and print your 3 values:
    ```bash
-   python3 scripts/upload_youtube.py episodes/2026-12-29_us-cuba-strike --privacy private
+   pip install -r requirements.txt
+   python3 scripts/upload_youtube.py --setup-auth
    ```
+5. In GitHub (`saduanudeep/A24-Creations` → **Settings → Secrets and variables → Actions → New repository secret**), add:
+   - `YOUTUBE_CLIENT_ID`
+   - `YOUTUBE_CLIENT_SECRET`
+   - `YOUTUBE_REFRESH_TOKEN`
+   *(Optional)* Under **Variables**, add `YOUTUBE_PRIVACY` set to `private` (default), `unlisted`, or `public`.
+6. To test with Episode 001 without pushing a new video, go to **Actions → Upload New YouTube Short → Run workflow** and enter `episodes/2026-12-29_us-cuba-strike` with privacy `private`.
+
+> **Heads up:** Google keeps uploads from unverified API projects restricted to `private` by default unless you pass YouTube's API audit — so keeping `private` and tapping Publish in YouTube Studio (or completing verification) is the safest workflow.

@@ -1,0 +1,88 @@
+name: Upload New YouTube Short
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "episodes/*/output/short.mp4"
+  workflow_dispatch:
+    inputs:
+      episode_dir:
+        description: "Episode folder to upload (e.g. episodes/2026-12-29_us-cuba-strike)"
+        required: true
+        type: string
+      privacy:
+        description: "YouTube privacy status"
+        required: false
+        default: "private"
+        type: choice
+        options:
+          - private
+          - unlisted
+          - public
+
+concurrency:
+  group: youtube-short-upload
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    env:
+      YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+      YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+      YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+      YOUTUBE_PRIVACY: ${{ vars.YOUTUBE_PRIVACY || 'private' }}
+
+    steps:
+      - name: Check if YouTube API secrets are configured
+        id: check_secrets
+        run: |
+          if [ -z "$YOUTUBE_CLIENT_ID" ] || [ -z "$YOUTUBE_CLIENT_SECRET" ] || [ -z "$YOUTUBE_REFRESH_TOKEN" ]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "YouTube API secrets are not set yet. Skipping automatic upload."
+            echo "Add YOUTUBE_CLIENT_ID, YOUTUBE_CLIENT_SECRET, and YOUTUBE_REFRESH_TOKEN in Repository Settings -> Secrets and variables -> Actions."
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout repository
+        if: steps.check_secrets.outputs.configured == 'true'
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Detect new episode(s) to upload
+        if: steps.check_secrets.outputs.configured == 'true'
+        id: detect
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "episodes=${{ inputs.episode_dir }}" >> "$GITHUB_OUTPUT"
+            echo "privacy=${{ inputs.privacy }}" >> "$GITHUB_OUTPUT"
+          else
+            ADDED=$(git diff --name-only --diff-filter=A HEAD~1 HEAD -- 'episodes/*/output/short.mp4' | sed 's|/output/short.mp4$||' || true)
+            echo "episodes<<EOF" >> "$GITHUB_OUTPUT"
+            echo "$ADDED" >> "$GITHUB_OUTPUT"
+            echo "EOF" >> "$GITHUB_OUTPUT"
+            echo "privacy=$YOUTUBE_PRIVACY" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Python
+        if: steps.check_secrets.outputs.configured == 'true' && steps.detect.outputs.episodes != ''
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install uploader dependencies
+        if: steps.check_secrets.outputs.configured == 'true' && steps.detect.outputs.episodes != ''
+        run: pip install google-api-python-client google-auth-oauthlib google-auth-httplib2
+
+      - name: Upload Short(s) to YouTube
+        if: steps.check_secrets.outputs.configured == 'true' && steps.detect.outputs.episodes != ''
+        run: |
+          PRIVACY="${{ steps.detect.outputs.privacy }}"
+          while IFS= read -r ep; do
+            [ -z "$ep" ] && continue
+            echo "=== Uploading $ep (privacy: $PRIVACY) ==="
+            python3 scripts/upload_youtube.py "$ep" --privacy "$PRIVACY"
+          done <<< "${{ steps.detect.outputs.episodes }}"
