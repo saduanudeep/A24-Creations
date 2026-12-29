@@ -1,0 +1,94 @@
+name: Daily 8 AM IST Short Generator
+
+on:
+  schedule:
+    # 02:30 UTC = 08:00 AM IST (UTC+5:30) every single day
+    - cron: "30 2 * * *"
+  workflow_dispatch:
+    inputs:
+      privacy:
+        description: "YouTube privacy status for this run"
+        required: false
+        default: "private"
+        type: choice
+        options:
+          - private
+          - unlisted
+          - public
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-short-pipeline
+  cancel-in-progress: false
+
+jobs:
+  generate_and_upload:
+    runs-on: ubuntu-latest
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+      YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+      YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+      YOUTUBE_PRIVACY: ${{ inputs.privacy || vars.YOUTUBE_PRIVACY || 'private' }}
+
+    steps:
+      - name: Check if GEMINI_API_KEY secret is configured
+        id: check_gemini
+        run: |
+          if [ -z "$GEMINI_API_KEY" ]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "GEMINI_API_KEY secret is not set yet. Skipping automatic daily generation."
+            echo "Get a free key from Google AI Studio (https://aistudio.google.com/apikey) and add it as a GitHub Repository Secret named GEMINI_API_KEY."
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout repository
+        if: steps.check_gemini.outputs.configured == 'true'
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        if: steps.check_gemini.outputs.configured == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install FFmpeg and editorial fonts
+        if: steps.check_gemini.outputs.configured == 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-roboto fonts-lato
+
+      - name: Install Python dependencies
+        if: steps.check_gemini.outputs.configured == 'true'
+        run: pip install -r requirements.txt
+
+      - name: Research trending topic and generate episode script + visuals
+        if: steps.check_gemini.outputs.configured == 'true'
+        id: create_ep
+        run: python3 -u scripts/auto_create_episode.py --github-output "$GITHUB_OUTPUT"
+
+      - name: Render 9:16 YouTube Short MP4 + thumbnail + metadata
+        if: steps.check_gemini.outputs.configured == 'true'
+        run: python3 -u scripts/generate_short.py "${{ steps.create_ep.outputs.episode_dir }}"
+
+      - name: Commit and push new episode to main
+        if: steps.check_gemini.outputs.configured == 'true'
+        run: |
+          EP_DIR="${{ steps.create_ep.outputs.episode_dir }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$EP_DIR"
+          git commit -m "Add daily Short: $(basename "$EP_DIR")"
+          git push origin main
+
+      - name: Upload Short to YouTube Studio (if YouTube secrets are set)
+        if: steps.check_gemini.outputs.configured == 'true'
+        run: |
+          if [ -z "$YOUTUBE_CLIENT_ID" ] || [ -z "$YOUTUBE_CLIENT_SECRET" ] || [ -z "$YOUTUBE_REFRESH_TOKEN" ]; then
+            echo "YouTube secrets missing — skipping upload (video is saved in git)."
+            exit 0
+          fi
+          python3 scripts/upload_youtube.py "${{ steps.create_ep.outputs.episode_dir }}" --privacy "$YOUTUBE_PRIVACY"

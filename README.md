@@ -13,18 +13,33 @@ Automated pipeline for turning **one trending India/global current affairs topic
 
 ```text
 A24-Creations/
+├── .github/workflows/
+│   ├── daily_short.yml       # Auto-runs daily at 8:00 AM IST (RSS + Gemini + render + push + upload)
+│   └── upload_short.yml      # Auto-uploads manually pushed episodes/*/output/short.mp4
 ├── config/
 │   └── channel.json          # Branding, voice, 1080x1920 format, color palette
 ├── scripts/
-│   ├── generate_short.py     # Builds short.mp4, thumbnail.png, metadata.txt
-│   └── upload_youtube.py     # Optional YouTube Data API v3 uploader
+│   ├── auto_create_episode.py # Fetches trending India/world RSS + generates episode.json via Gemini
+│   ├── visual_generator.py    # Creates cohesive 9:16 dark-editorial scene visuals
+│   ├── generate_short.py      # Builds short.mp4, thumbnail.png, metadata.txt
+│   └── upload_youtube.py      # YouTube Data API v3 uploader (env-var CI or local OAuth)
 ├── episodes/
 │   └── YYYY-MM-DD_topic/
 │       ├── episode.json      # Script, scenes, badges, stats, SEO metadata
-│       ├── assets/           # 9:16 scene illustrations
+│       ├── assets/           # 9:16 scene visuals
 │       └── output/           # Rendered short.mp4, thumbnail.png, metadata.txt
 └── requirements.txt
 ```
+
+## Automatic Daily 8:00 AM IST Generation
+
+[`.github/workflows/daily_short.yml`](.github/workflows/daily_short.yml) runs automatically every morning at **8:00 AM IST (`02:30 UTC`)**:
+1. Pulls trending India & world headlines from public RSS feeds (skipping already-covered stories)
+2. Uses the Gemini API to write a balanced, simple 45–60s 6-scene explainer script
+3. Generates 6 matching 9:16 dark-editorial visuals, renders `short.mp4`, `thumbnail.png`, and `metadata.txt`
+4. Commits the episode to `main` and uploads it as **`private`** to YouTube Studio so you can review and tap Publish
+
+**One-time setup:** Create a free Gemini API key in [Google AI Studio](https://aistudio.google.com/apikey) and add it to GitHub (**Settings → Secrets and variables → Actions → New repository secret**) with name **`GEMINI_API_KEY`**.
 
 ## Quick Start
 
