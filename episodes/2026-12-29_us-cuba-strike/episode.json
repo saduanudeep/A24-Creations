@@ -1,0 +1,84 @@
+{
+  "id": "2026-12-29_us-cuba-strike",
+  "date": "2026-12-29",
+  "title": "Why Did the U.S. Just Strike Cuba? First Time in 65 Years Explained",
+  "description": "On December 28, 2026, U.S. F-35 stealth jets launched an airstrike on a naval shipyard in Havana's port — the most direct U.S. military action against Cuba since 1961.\n\nIn this 60-second explainer, we break down simply:\n• What actually happened at Havana port\n• Why President Trump ordered the strike\n• What Cuba and independent experts say\n• Why the UN Security Council called an emergency meeting today\n• How India responded\n\nFollow A24 Creations for one clear, simple current affairs explainer every single day.\n\n#Shorts #USCuba #CubaStrike #WorldNews #CurrentAffairs #IndiaNews #UNSC #NewsExplained #Geopolitics #A24Creations",
+  "tags": [
+    "US Cuba strike",
+    "Cuba airstrike 2026",
+    "Havana port strike",
+    "Donald Trump Cuba",
+    "UN Security Council Cuba",
+    "India reaction Cuba strike",
+    "current affairs today",
+    "daily news explained",
+    "world news shorts",
+    "geopolitics explained",
+    "A24 Creations"
+  ],
+  "thumbnail_scene": 0,
+  "thumbnail_headline": "U.S. STRIKES\nCUBA PORT",
+  "thumbnail_subhead": "FIRST TIME IN 65 YEARS",
+  "sources": [
+    "UN News (Dec 29, 2026)",
+    "The Hindu / Indian Express (Dec 28-29, 2026)",
+    "CNN / The Guardian Live Updates (Dec 29, 2026)",
+    "India Ministry of External Affairs (Dec 28, 2026)"
+  ],
+  "scenes": [
+    {
+      "image": "assets/scene_1.jpg",
+      "badge": "BREAKING EXPLAINED",
+      "badge_color": "danger",
+      "headline": "U.S. Strikes Cuba:\nFirst Time in 65 Years",
+      "stat": "SINCE 1961 • HAVANA",
+      "narration": "Did the U.S. just launch its first airstrike on Cuba in 65 years? Here's what happened, simply explained.",
+      "zoom": "in"
+    },
+    {
+      "image": "assets/scene_2.jpg",
+      "badge": "WHAT HAPPENED",
+      "badge_color": "accent",
+      "headline": "Havana Port Hit\nat Pre-Dawn",
+      "stat": "32 PRECISION BOMBS • 4 WAREHOUSES",
+      "narration": "Early on December 28, U.S. F-35 jets struck a naval shipyard in Havana's port with 32 precision bombs. One person was injured, and Cuba cut all diplomatic ties with Washington.",
+      "zoom": "out"
+    },
+    {
+      "image": "assets/scene_3.jpg",
+      "badge": "U.S. CLAIM",
+      "badge_color": "accent",
+      "headline": "Why America\nOrdered the Strike",
+      "stat": "ALLEGED DRONE & MISSILE SITE",
+      "narration": "President Trump claims the site was building offensive drones and missiles threatening America — and warned of bigger strikes if Cuba retaliates.",
+      "zoom": "in"
+    },
+    {
+      "image": "assets/scene_4.jpg",
+      "badge": "CUBA'S RESPONSE",
+      "badge_color": "secondary",
+      "headline": "Denials Amid a\nDeep Island Crisis",
+      "stat": "76% ESSENTIAL MEDICINES MISSING (UN)",
+      "narration": "Cuba denies that completely, and many experts doubt those drones could reach the U.S. Meanwhile, Cuba faces severe blackouts and 76 percent of essential medicines missing.",
+      "zoom": "out"
+    },
+    {
+      "image": "assets/scene_5.jpg",
+      "badge": "WORLD & INDIA",
+      "badge_color": "secondary",
+      "headline": "Emergency UN Meet\n& India's Stand",
+      "stat": "UNSC MEETING TODAY • DEC 29",
+      "narration": "Today, the UN Security Council holds an emergency meeting. The UN chief called it a violation of international law. India urged restraint, sovereignty, and diplomacy.",
+      "zoom": "in"
+    },
+    {
+      "image": "assets/scene_6.jpg",
+      "badge": "WHAT'S NEXT",
+      "badge_color": "accent",
+      "headline": "Escalation or\nDiplomacy?",
+      "stat": "FOLLOW FOR DAILY EXPLAINERS",
+      "narration": "Watch what happens after today's UN meeting. Follow for one simple daily news explainer.",
+      "zoom": "in"
+    }
+  ]
+}

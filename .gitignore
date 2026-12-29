@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Secrets & OAuth tokens (NEVER commit)
+client_secrets.json
+token.json
+.env
+
+# Temp build artifacts
+_build/
+*.tmp

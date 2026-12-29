@@ -1,0 +1,33 @@
+{
+  "channel_name": "A24 CREATIONS",
+  "tagline": "Daily Trending News • Simply Explained",
+  "language": "en",
+  "voice": {
+    "edge_voice": "en-US-GuyNeural",
+    "edge_rate": "+6%",
+    "fallback_gtts_tld": "co.in"
+  },
+  "video": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "max_duration_seconds": 59
+  },
+  "theme": {
+    "bg": "#080D18",
+    "accent": "#F5B841",
+    "accent_secondary": "#38BDF8",
+    "danger": "#EF4444",
+    "text": "#F8FAFC",
+    "muted": "#CBD5E1"
+  },
+  "default_hashtags": [
+    "#Shorts",
+    "#CurrentAffairs",
+    "#WorldNews",
+    "#NewsExplained",
+    "#DailyNews",
+    "#IndiaNews",
+    "#A24Creations"
+  ]
+}
