@@ -1,0 +1,101 @@
+{
+  "id": "2026-12-30_vaibhav-sooryavanshi-salary-debate",
+  "date": "2026-12-30",
+  "series_label": "IPL 2027 NEWS",
+  "title": "Harsha Bhogle Questions Vaibhav Sooryavanshi's Massive IPL Salary!",
+  "description": "Harsha Bhogle has sparked a massive debate over Vaibhav Sooryavanshi's incredible IPL salary structure! Is the youngster worth the heavy price tag, or is this a risky gamble for IPL 2027? Let's break down the numbers and the controversy.\n- Harsha Bhogle questions pay structure\n- Massive debate among cricket experts\n- Big expectations ahead of IPL 2027\n\nWho do you back for the upcoming season?\n#Shorts #IPL2027 #IndianCricket #VaibhavSooryavanshi #HarshaBhogle #CricketShorts #IPLNews #CricketDebate #A24Creations",
+  "tags": [
+    "Vaibhav Sooryavanshi",
+    "Harsha Bhogle",
+    "IPL 2027 salary",
+    "IPL auction",
+    "Indian Cricket",
+    "IPL controversy",
+    "Moneycontrol",
+    "Cricket news",
+    "IPL debate",
+    "Youngest IPL star",
+    "Shorts",
+    "A24 Creations"
+  ],
+  "thumbnail_scene": 0,
+  "thumbnail_badge": "SALARY SHOCK!",
+  "thumbnail_headline": "SOORYAVANSHI\nPAY DEBATE",
+  "thumbnail_subhead": "HARSHA BHOGLE QUESTIONS PRICE!",
+  "sources": [
+    "Moneycontrol.com",
+    "Cricbuzz"
+  ],
+  "media_credits": [
+    "Photo: Norman Petty Recording Studios via Wikipedia / Wikimedia Commons (CC)",
+    "Photo: Dubai International Cricket Stadium via Wikipedia / Wikimedia Commons (CC)",
+    "Photo: Cricket ball via Wikipedia / Wikimedia Commons (CC)",
+    "Photo: Rohit Sharma via Wikipedia / Wikimedia Commons (CC)",
+    "Photo: Scoreboard via Wikipedia / Wikimedia Commons (CC)"
+  ],
+  "scenes": [
+    {
+      "image": "assets/photo_1.jpg",
+      "badge": "IPL 2027 SHOCK",
+      "badge_color": "danger",
+      "headline": "Massive Salary\nDebate Erupts!",
+      "stat": "HARSHA BHOGLE QUESTIONS PAY",
+      "narration": "Ruk jao! Is this massive IPL salary really justified? Harsha Bhogle has just sparked a huge debate!",
+      "zoom": "in",
+      "media": "assets/photo_1.jpg"
+    },
+    {
+      "image": "assets/photo_2.jpg",
+      "badge": "BREAKING NEWS",
+      "badge_color": "accent",
+      "headline": "Sooryavanshi's Pay\nUnder Scanner",
+      "stat": "BIGGEST TALKING POINT",
+      "narration": "Vaibhav Sooryavanshi's pay structure is making headlines everywhere, with experts questioning the massive numbers.",
+      "zoom": "out",
+      "media": "assets/photo_2.jpg"
+    },
+    {
+      "image": "assets/scene_3.jpg",
+      "badge": "THE CONTROVERSY",
+      "badge_color": "danger",
+      "headline": "Experts Divided\nOn Pricing",
+      "stat": "FANS & EXPERTS SPLIT",
+      "narration": "Asli twist dekho! While fans are hyped for the teenage sensation, veterans are asking if the risk is too high.",
+      "zoom": "in"
+    },
+    {
+      "image": "assets/photo_4.jpg",
+      "badge": "HIDDEN STAT",
+      "badge_color": "emerald",
+      "headline": "Eyeing Virat's\nMega Records",
+      "stat": "TARGETING BIG MILESTONES",
+      "narration": "Kya yeh gamble backfire hoga? Sooryavanshi is already eyeing Virat Kohli's legendary records in international cricket!",
+      "zoom": "in",
+      "media": "assets/photo_4.jpg"
+    },
+    {
+      "image": "assets/photo_5.jpg",
+      "badge": "BIGGER PICTURE",
+      "badge_color": "secondary",
+      "headline": "Pressure On\nYoung Shoulders",
+      "stat": "MEGA EXPECTATIONS",
+      "narration": "The pressure on young talents in the IPL is at an all-time high as franchises build squads for 2027.",
+      "zoom": "out",
+      "media": "assets/photo_5.jpg"
+    },
+    {
+      "image": "assets/photo_6.jpg",
+      "badge": "VOTE NOW",
+      "badge_color": "accent",
+      "headline": "Worth The Price\nOr Overhyped?",
+      "stat": "DROP YOUR VOTE",
+      "narration": "What do you think? Comment your pick below and follow A24 Creations for daily IPL updates!",
+      "zoom": "in",
+      "media": "assets/photo_6.jpg",
+      "poll": {
+        "left": "1. WORTH IT",
+        "right": "2. OVERHYPED"
+      }
+    }
+  ]
+}
