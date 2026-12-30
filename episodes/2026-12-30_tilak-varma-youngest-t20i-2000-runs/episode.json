@@ -1,0 +1,99 @@
+{
+  "id": "2026-12-30_tilak-varma-youngest-t20i-2000-runs",
+  "date": "2026-12-30",
+  "series_label": "INDIAN CRICKET MILESTONE",
+  "title": "Tilak Varma Enters Elite Club Alongside Virat Kohli at Just 24!",
+  "description": "Tilak Varma creates history by becoming the youngest Indian cricketer to smash 2000 T20I runs, joining legends like Virat Kohli and Rohit Sharma in an elite club!\n- Youngest Indian to reach 2000 T20I runs\n- Joins elite batting club alongside Virat Kohli\n- Massive milestone for India's future T20 star\nWho is India's ultimate T20 match-winner? Comment below!\n#Shorts #TilakVarma #ViratKohli #IndianCricket #T20Cricket #TeamIndia #CricketNews #CricketShorts #A24Creations",
+  "tags": [
+    "Tilak Varma",
+    "Virat Kohli",
+    "Team India",
+    "T20I cricket",
+    "Indian Cricket",
+    "BCCI",
+    "T20 runs milestone",
+    "Rohit Sharma",
+    "Cricket news",
+    "A24 Creations"
+  ],
+  "thumbnail_scene": 0,
+  "thumbnail_badge": "NEW RECORD!",
+  "thumbnail_headline": "TILAK VARMA\nMAKES HISTORY",
+  "thumbnail_subhead": "JOINS VIRAT KOHLI ELITE CLUB",
+  "sources": [
+    "Olympics",
+    "The Times of India"
+  ],
+  "media_credits": [
+    "Photo: Narendra Modi Stadium via Wikipedia / Wikimedia Commons (CC)",
+    "Photo: Sachin Tendulkar via Wikipedia / Wikimedia Commons (CC)",
+    "Photo: Ravindra Jadeja via Wikipedia / Wikimedia Commons (CC)",
+    "Photo: Melbourne Cricket Ground via Wikipedia / Wikimedia Commons (CC)",
+    "Photo: Cricket via Wikipedia / Wikimedia Commons (CC)"
+  ],
+  "scenes": [
+    {
+      "image": "assets/photo_1.jpg",
+      "badge": "HISTORIC MILESTONE",
+      "badge_color": "danger",
+      "headline": "Tilak Varma\nBreaks Record",
+      "stat": "2000 T20I RUNS",
+      "narration": "Ruk jao! Did you know Tilak Varma just did the unthinkable in T20I cricket?",
+      "zoom": "in",
+      "media": "assets/photo_1.jpg"
+    },
+    {
+      "image": "assets/photo_2.jpg",
+      "badge": "RECORD ALERT",
+      "badge_color": "emerald",
+      "headline": "Youngest Indian\nTo Reach Milestone",
+      "stat": "YOUNGEST TO 2000",
+      "narration": "Asli twist dekho! At just 24, he became the youngest Indian ever to score two thousand T20I runs!",
+      "zoom": "out",
+      "media": "assets/photo_2.jpg"
+    },
+    {
+      "image": "assets/photo_3.jpg",
+      "badge": "ELITE COMPANY",
+      "badge_color": "accent",
+      "headline": "Joining The\nGreatest Legends",
+      "stat": "KOHLI & ROHIT CLUB",
+      "narration": "He now stands tall right beside Virat Kohli and Rohit Sharma in India's most elite batting club.",
+      "zoom": "in",
+      "media": "assets/photo_3.jpg"
+    },
+    {
+      "image": "assets/photo_4.jpg",
+      "badge": "FUTURE STAR",
+      "badge_color": "secondary",
+      "headline": "Dominating T20\nInternational Arena",
+      "stat": "UNSTOPPABLE FORM",
+      "narration": "Kya yeh gamble future ke liye masterstroke hai? Fans are totally losing their minds online!",
+      "zoom": "out",
+      "media": "assets/photo_4.jpg"
+    },
+    {
+      "image": "assets/photo_5.jpg",
+      "badge": "BIG PICTURE",
+      "badge_color": "emerald",
+      "headline": "Team India's\nNew Powerhouse",
+      "stat": "MATCH WINNER",
+      "narration": "With Ishan Kishan also hitting major milestones, India's middle order looks absolutely terrifying for 2027.",
+      "zoom": "in",
+      "media": "assets/photo_5.jpg"
+    },
+    {
+      "image": "assets/scene_6.jpg",
+      "badge": "FAN DEBATE",
+      "badge_color": "danger",
+      "headline": "Who Is India's\nBest T20 Star?",
+      "stat": "VOTE NOW",
+      "narration": "Comment 1 for Tilak Varma or 2 for Virat Kohli below — follow for daily Indian cricket updates!",
+      "zoom": "in",
+      "poll": {
+        "left": "1. TILAK VARMA",
+        "right": "2. VIRAT KOHLI"
+      }
+    }
+  ]
+}
