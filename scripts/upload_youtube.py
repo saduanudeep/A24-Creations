@@ -139,12 +139,17 @@ def main() -> int:
         status_body["privacyStatus"] = "private"
         status_body["publishAt"] = args.publish_at
 
+    description = episode["description"].strip()
+    credits = [str(c).strip() for c in episode.get("media_credits", []) if str(c).strip()]
+    if credits and "Image/Media Credits:" not in description:
+        description = description + "\n\nImage/Media Credits:\n" + "\n".join(f"- {c}" for c in credits)
+
     body = {
         "snippet": {
             "title": episode["title"][:100],
-            "description": episode["description"],
+            "description": description[:5000],
             "tags": episode.get("tags", []),
-            "categoryId": "25",  # News & Politics
+            "categoryId": str(episode.get("category_id", "17")),  # 17 = Sports
             "defaultLanguage": "en",
         },
         "status": status_body,
