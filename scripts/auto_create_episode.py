@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
 """
-Automated daily current-affairs episode creator for A24 Creations.
+Automated daily Cricket & IPL Shorts episode creator for A24 Creations.
 
-Fetches trending India & world news headlines via free public RSS feeds,
-uses the Gemini API (via GEMINI_API_KEY env var) to pick the best story
-(skipping recently covered topics) and generate a factual 6-scene 45-60s
-episode.json, then generates 6 cohesive 9:16 dark-editorial visuals.
+Content Priority (India-first audience):
+  1. IPL (trades, auction drama, rivalries, squad updates, controversies, player clashes)
+  2. Indian Cricket (Team India, Virat, Rohit, Bumrah, Hardik, BCCI, records, selection debates)
+  3. World Cricket (major ICC drama, upsets, crazy facts & viral debates)
 
-Usage:
-    GEMINI_API_KEY=... python3 scripts/auto_create_episode.py
+Safe Media (ZERO copyrighted IPL/BCCI/ICC broadcast clips):
+  - Optional Pexels royalty-free vertical cricket B-roll clips (when PEXELS_API_KEY is set)
+  - Free Wikimedia Commons CC/public-domain player & stadium photos (auto-attributed)
+  - High-energy procedural broadcast cricket graphics fallback (visual_generator.py)
 """
 
 from __future__ import annotations
@@ -26,17 +28,19 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
-# Ensure sibling imports work regardless of cwd
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from media_fetcher import try_fetch_scene_media
 from visual_generator import generate_scene_image
 
 IST = timezone(timedelta(hours=5, minutes=30))
 
+# Ordered by priority: IPL first -> Indian Cricket second -> World Cricket third
 RSS_FEEDS = [
-    ("India - Google News", "https://news.google.com/rss?hl=en-IN&gl=IN&ceid=IN:en"),
-    ("World - Google News", "https://news.google.com/rss/headlines/section/topic/WORLD?hl=en-IN&gl=IN&ceid=IN:en"),
-    ("The Hindu - National", "https://www.thehindu.com/news/national/feeder/default.rss"),
-    ("BBC World News", "https://feeds.bbci.co.uk/news/world/rss.xml"),
+    ("IPL - Priority 1", "https://news.google.com/rss/search?q=IPL+2027+OR+IPL+cricket+trade+OR+IPL+controversy&hl=en-IN&gl=IN&ceid=IN:en"),
+    ("IPL - Latest", "https://news.google.com/rss/search?q=IPL+auction+OR+CSK+OR+MI+OR+RCB+OR+PBKS+OR+KKR+OR+RR&hl=en-IN&gl=IN&ceid=IN:en"),
+    ("Indian Cricket - Priority 2", "https://news.google.com/rss/search?q=India+cricket+BCCI+OR+Virat+Kohli+OR+Rohit+Sharma+OR+Bumrah+OR+Hardik+Pandya&hl=en-IN&gl=IN&ceid=IN:en"),
+    ("Times of India Cricket", "https://timesofindia.indiatimes.com/rssfeeds/54829575.cms"),
+    ("World Cricket - Priority 3", "https://feeds.bbci.co.uk/sport/cricket/rss.xml"),
 ]
 
 GEMINI_MODELS = [
@@ -57,7 +61,7 @@ def _clean_text(raw: str | None) -> str:
 def fetch_trending_headlines(max_per_feed: int = 8) -> list[dict[str, str]]:
     items: list[dict[str, str]] = []
     seen_titles: set[str] = set()
-    headers = {"User-Agent": "Mozilla/5.0 (A24-Creations Daily News Bot)"}
+    headers = {"User-Agent": "Mozilla/5.0 (A24-Creations Cricket Bot)"}
 
     for source_label, url in RSS_FEEDS:
         try:
@@ -70,7 +74,10 @@ def fetch_trending_headlines(max_per_feed: int = 8) -> list[dict[str, str]]:
                 title = _clean_text(item.findtext("title"))
                 desc = _clean_text(item.findtext("description"))
                 pub = _clean_text(item.findtext("pubDate"))
-                norm = re.sub(r"[^a-z0-9]+", " ", title.lower()).strip()
+                tl = title.lower()
+                if any(sat in tl for sat in ("the fauxy", "the onion", "babylon bee", "satire")):
+                    continue
+                norm = re.sub(r"[^a-z0-9]+", " ", tl).strip()
                 if not title or norm in seen_titles:
                     continue
                 seen_titles.add(norm)
@@ -78,7 +85,7 @@ def fetch_trending_headlines(max_per_feed: int = 8) -> list[dict[str, str]]:
                     {
                         "feed": source_label,
                         "title": title,
-                        "summary": desc[:280],
+                        "summary": desc[:260],
                         "published": pub,
                     }
                 )
@@ -91,7 +98,7 @@ def fetch_trending_headlines(max_per_feed: int = 8) -> list[dict[str, str]]:
     return items
 
 
-def load_recent_topics(episodes_root: Path, limit: int = 20) -> list[str]:
+def load_recent_topics(episodes_root: Path, limit: int = 25) -> list[str]:
     if not episodes_root.exists():
         return []
     covered: list[str] = []
@@ -110,7 +117,7 @@ def call_gemini_json(api_key: str, prompt: str) -> dict[str, Any]:
     payload = {
         "contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {
-            "temperature": 0.4,
+            "temperature": 0.55,
             "responseMimeType": "application/json",
         },
     }
@@ -123,16 +130,12 @@ def call_gemini_json(api_key: str, prompt: str) -> dict[str, Any]:
             f"{model}:generateContent?key={api_key}"
         )
         req = urllib.request.Request(
-            url,
-            data=body,
-            headers={"Content-Type": "application/json"},
-            method="POST",
+            url, data=body, headers={"Content-Type": "application/json"}, method="POST"
         )
         try:
             with urllib.request.urlopen(req, timeout=60) as resp:
                 raw = json.loads(resp.read().decode("utf-8"))
             text = raw["candidates"][0]["content"]["parts"][0]["text"].strip()
-            # Strip accidental markdown fences if present
             text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text, flags=re.IGNORECASE).strip()
             return json.loads(text)
         except urllib.error.HTTPError as exc:
@@ -148,7 +151,7 @@ def call_gemini_json(api_key: str, prompt: str) -> dict[str, Any]:
 
 def slugify(text: str) -> str:
     s = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
-    return s[:42].rstrip("-") or "daily-news"
+    return s[:42].rstrip("-") or "cricket-update"
 
 
 def build_prompt(date_str: str, headlines: list[dict[str, str]], recent: list[str]) -> str:
@@ -157,56 +160,71 @@ def build_prompt(date_str: str, headlines: list[dict[str, str]], recent: list[st
     )
     recent_text = "\n".join(f"- {r}" for r in recent) if recent else "- (none yet)"
 
-    return f"""You are the head scriptwriter for "A24 Creations", a crisp daily YouTube Shorts channel that explains ONE trending India or global current-affairs story in simple, clear, neutral English (for an Indian & global audience).
+    return f"""You are the viral Shorts producer for "A24 Creations", an Indian Cricket & IPL YouTube Shorts channel modeled after India's highest-retention cricket Shorts creators.
 
 Today's date (IST): {date_str}
 
-ALREADY COVERED RECENTLY (do NOT repeat these topics):
+ALREADY COVERED (do NOT repeat these exact stories):
 {recent_text}
 
-TODAY'S TRENDING HEADLINES:
+LIVE CRICKET HEADLINES (ordered by priority):
 {hl_text}
 
-TASK:
-1. Pick the SINGLE most interesting, widely relevant, and explainable current-affairs / viral topic from the headlines above. Prefer major geopolitics, economy, policy, science/tech, or India/world developments. AVOID graphic violence, child abuse, celebrity gossip, horoscopes, or unverified rumors.
-2. Stick STRICTLY to facts supported by the headlines/summaries above (do NOT invent specific numbers or quotes that aren't in the headlines or widely established background context).
-3. Write a 6-scene YouTube Short script totaling **120 to 138 spoken words** across all 6 `narration` fields combined (so audio lands cleanly at 47–57 seconds!).
-4. Make the English super simple, conversational, and easy to understand even for a student.
-5. Structure the 6 scenes as:
-   - Scene 1: Scroll-stopping hook (question or surprising fact)
-   - Scene 2: What actually happened (simple core facts)
-   - Scene 3: Why it happened / main trigger
-   - Scene 4: Key impact, reaction, or other perspective (balanced)
-   - Scene 5: Why it matters to India / the world right now
-   - Scene 6: What to watch next + crisp CTA ("Follow for one simple daily news explainer.")
+STRICT TOPIC PRIORITY:
+1. FIRST PRIORITY: **IPL** (latest IPL 2027 trades, auctions, squad shakeups, team controversies, injuries, captaincy drama, rivalries, records).
+2. SECOND PRIORITY: **Indian Cricket** (Team India, Virat Kohli, Rohit Sharma, Jasprit Bumrah, Hardik Pandya, BCCI selection controversies, match drama, wild facts).
+3. THIRD PRIORITY: **World Cricket** (big ICC controversies, upsets, shocking cricket facts).
+
+YOUTUBE SAFETY & ACCURACY RULES:
+- Stick strictly to facts reported in the headlines above. Never fabricate quotes, injuries, bans, or fake defamation.
+- Frame controversies neutrally as reported debates ("Reports claim...", "Fans are divided on...").
+- Keep it family-friendly, zero hate speech, zero graphic tragedies.
+
+VIRAL RETENTION & HINGLISH STYLE:
+- Audience: **Indian cricket fans** (ages 15–35).
+- Language: **Punchy Hinglish-flavored Indian English** written in **Roman English** (so Indian-English TTS reads it naturally!). Mix crisp English with occasional energetic Hindi cricket hooks like "Ruk jao!", "Asli twist dekho!", "Kya yeh gamble backfire hoga?" (keep 80%+ clean English so both English & Hinglish fans love it!).
+- Total narration: **125 to 145 spoken words** across all 6 scenes (~46–56 seconds!).
+- Scene structure:
+  - Scene 1: EXPLOSIVE 2-second hook (shocking question, big money number, or controversy!)
+  - Scene 2: The exact breaking news (who, what, how many crores/runs/wickets)
+  - Scene 3: The controversy / twist / why fans are exploding online
+  - Scene 4: The hidden stat or interesting cricket fact most fans missed!
+  - Scene 5: The bigger IPL 2027 / Team India impact (both sides of the debate!)
+  - Scene 6: High-comment **VS Debate Question** + crisp CTA ("Comment 1 or 2 below — follow for daily IPL updates!")
 
 Return ONLY valid JSON matching this EXACT schema:
 {{
-  "slug": "short-kebab-case-topic",
-  "title": "Catchy YouTube Shorts title under 75 chars (no hashtags)",
-  "description": "Short engaging 3-4 line summary + bullet takeaways + CTA + 8-10 hashtags including #Shorts #CurrentAffairs #NewsExplained #A24Creations",
-  "tags": ["8 to 12 SEO keywords"],
-  "thumbnail_headline": "TWO SHORT\\nPUNCHY LINES",
-  "thumbnail_subhead": "SHORT 3-5 WORD SUBHEAD",
-  "sources": ["Feed/Outlet names used from the headlines above"],
+  "slug": "short-kebab-case-cricket-topic",
+  "series_label": "IPL 2027 NEWS",
+  "title": "Viral Shorts title under 72 chars with curiosity/emotion (no hashtags)",
+  "description": "Punchy 3-line summary + key bullet facts + debate question + 9 hashtags including #Shorts #IPL2027 #IndianCricket #CricketShorts #A24Creations",
+  "tags": ["10 to 14 Indian cricket & IPL SEO keywords"],
+  "thumbnail_badge": "IPL 2027 SHOCK!",
+  "thumbnail_headline": "TWO HUGE\\nHOOK WORDS",
+  "thumbnail_subhead": "SHORT 3-5 WORD PUNCHLINE",
+  "sources": ["2 to 3 outlet names from the headlines"],
   "scenes": [
     {{
-      "badge": "BREAKING EXPLAINED",
+      "badge": "BREAKING IPL",
       "badge_color": "danger",
-      "headline": "Short Two-Line\\nEditorial Headline",
-      "stat": "SHORT KEY FACT CHIP (<=32 chars)",
-      "narration": "Simple spoken English sentence(s).",
-      "visual_mood": "radar",
+      "headline": "Short Two-Line\\nPunchy Headline",
+      "stat": "UPPERCASE KEY FACT (<=32 chars)",
+      "narration": "Fast, punchy Hinglish-English spoken narration.",
+      "visual_mood": "versus",
+      "stock_query": "short safe photo/video search (e.g. 'Hardik Pandya cricket' or 'cricket stadium floodlights')",
+      "prefer_video": false,
       "zoom": "in"
     }}
   ]
 }}
 
 Allowed values:
-- `badge_color`: "danger" | "accent" | "secondary"
-- `visual_mood`: "radar" | "globe" | "chart" | "wave" | "nodes"
+- `badge_color`: "danger" | "accent" | "secondary" | "emerald"
+- `visual_mood`: "versus" | "stadium" | "pitch" | "scoreboard" | "radar" | "globe" | "trophy"
 - `zoom`: "in" | "out"
-- `scenes`: EXACTLY 6 scenes. Keep every `headline` to 2 short lines (max ~22 chars per line). Keep every `stat` uppercase and <= 32 chars.
+- `prefer_video`: set `true` on Scene 2 or Scene 4 for generic stadium/ball/crowd B-roll (`stock_query` should be generic like `"cricket stadium night"`, `"cricket ball pitch"`, `"cricket crowd"` when `prefer_video` is true).
+- On Scene 6 ONLY, include `"poll": {{"left": "1. OPTION A", "right": "2. OPTION B"}}` (short <=16 chars each) matching your debate question!
+- `scenes`: EXACTLY 6 scenes. Every `headline` must be 2 short punchy lines (max ~20 chars per line).
 """
 
 
@@ -215,53 +233,47 @@ def validate_episode(data: dict[str, Any]) -> None:
     if len(scenes) != 6:
         raise ValueError(f"Expected 6 scenes, got {len(scenes)}")
     total_words = sum(len(str(s.get("narration", "")).split()) for s in scenes)
-    if total_words < 80 or total_words > 175:
-        raise ValueError(f"Unexpected narration word count: {total_words} (target 120-138)")
-    for i, s in enumerate(scenes):
-        if not s.get("narration") or not s.get("headline"):
-            raise ValueError(f"Scene {i+1} missing narration or headline")
+    if total_words < 85 or total_words > 185:
+        raise ValueError(f"Unexpected narration word count: {total_words} (target 125-145)")
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Auto-create today's episode folder using RSS + Gemini API.")
-    parser.add_argument("--episodes-root", default="episodes", help="Root folder containing episodes")
-    parser.add_argument("--dry-run", action="store_true", help="Only fetch headlines and print them (no Gemini call)")
-    parser.add_argument("--github-output", help="Optional path to append episode_dir=... for GitHub Actions")
+    parser = argparse.ArgumentParser(description="Auto-create daily Cricket/IPL episode.")
+    parser.add_argument("--episodes-root", default="episodes")
+    parser.add_argument("--dry-run", action="store_true", help="Only fetch and print live cricket headlines")
+    parser.add_argument("--github-output", help="Optional path to append episode_dir=...")
     args = parser.parse_args()
 
     now_ist = datetime.now(IST)
     date_str = now_ist.strftime("%Y-%m-%d")
     episodes_root = Path(args.episodes_root)
 
-    print(f"[auto_create] Fetching trending headlines for {date_str} (IST)...")
-    headlines = fetch_trending_headlines(max_per_feed=8)
-    print(f"  Fetched {len(headlines)} unique headlines.")
+    print(f"[cricket_auto] Fetching live IPL & Cricket headlines for {date_str} (IST)...")
+    headlines = fetch_trending_headlines(max_per_feed=7)
+    print(f"  Fetched {len(headlines)} unique cricket headlines.")
     if not headlines:
-        print("Error: No headlines fetched from RSS feeds.", file=sys.stderr)
+        print("Error: No cricket headlines fetched.", file=sys.stderr)
         return 1
 
     if args.dry_run:
-        for h in headlines[:15]:
+        for h in headlines[:20]:
             print(f"  - [{h['feed']}] {h['title']}")
         return 0
 
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not api_key:
-        print("Error: GEMINI_API_KEY environment variable is not set.", file=sys.stderr)
+        print("Error: GEMINI_API_KEY not set.", file=sys.stderr)
         return 1
 
     recent = load_recent_topics(episodes_root)
-    print(f"  Recent episodes to skip: {len(recent)}")
-
     prompt = build_prompt(date_str, headlines, recent)
-    print("  Generating episode script via Gemini API...")
+    print("  Generating viral IPL/Cricket script via Gemini...")
     data = call_gemini_json(api_key, prompt)
     validate_episode(data)
 
-    slug = slugify(data.get("slug") or data.get("title", "daily-news"))
+    slug = slugify(data.get("slug") or data.get("title", "cricket-news"))
     ep_id = f"{date_str}_{slug}"
     ep_dir = episodes_root / ep_id
-    # Avoid overwriting if already run today
     suffix = 2
     while ep_dir.exists():
         ep_id = f"{date_str}_{slug}-{suffix}"
@@ -271,52 +283,79 @@ def main() -> int:
     assets_dir = ep_dir / "assets"
     assets_dir.mkdir(parents=True, exist_ok=True)
 
+    used_urls: set[str] = set()
+    media_credits: list[str] = []
     scenes_out: list[dict[str, Any]] = []
+
     for idx, sc in enumerate(data["scenes"]):
-        rel_img = f"assets/scene_{idx + 1}.jpg"
-        mood = sc.get("visual_mood", "globe")
+        mood = sc.get("visual_mood", "stadium")
         badge_color = sc.get("badge_color", "accent")
+        fallback_jpg = assets_dir / f"scene_{idx + 1}.jpg"
         generate_scene_image(
-            assets_dir / f"scene_{idx + 1}.jpg",
+            fallback_jpg,
             mood=mood,
             badge_color=badge_color,
             seed=abs(hash(f"{ep_id}-{idx}")) % 100000,
         )
-        scenes_out.append(
-            {
-                "image": rel_img,
-                "badge": str(sc.get("badge", "EXPLAINED")).upper()[:24],
-                "badge_color": badge_color if badge_color in ("danger", "accent", "secondary") else "accent",
-                "headline": str(sc["headline"]),
-                "stat": str(sc.get("stat", "")).upper()[:36],
-                "narration": str(sc["narration"]).strip(),
-                "zoom": sc.get("zoom", "in" if idx % 2 == 0 else "out"),
-            }
+
+        # Try fetching safe royalty-free Pexels B-roll clip or CC Wikimedia photo
+        stock_query = str(sc.get("stock_query", "")).strip()
+        prefer_video = bool(sc.get("prefer_video", False))
+        fetched_rel, credit = try_fetch_scene_media(
+            stock_query,
+            assets_dir,
+            scene_num=idx + 1,
+            prefer_video=prefer_video,
+            used_urls=used_urls,
         )
+        if credit:
+            media_credits.append(credit)
+            print(f"    Scene {idx+1}: fetched {fetched_rel} ({credit})")
+        else:
+            print(f"    Scene {idx+1}: using broadcast graphic ({mood})")
+
+        entry: dict[str, Any] = {
+            "image": f"assets/scene_{idx + 1}.jpg",
+            "badge": str(sc.get("badge", "IPL BUZZ")).upper()[:24],
+            "badge_color": badge_color if badge_color in ("danger", "accent", "secondary", "emerald") else "accent",
+            "headline": str(sc["headline"]),
+            "stat": str(sc.get("stat", "")).upper()[:34],
+            "narration": str(sc["narration"]).strip(),
+            "zoom": sc.get("zoom", "in" if idx % 2 == 0 else "out"),
+        }
+        if fetched_rel:
+            entry["media"] = fetched_rel
+            if not fetched_rel.endswith(".mp4"):
+                entry["image"] = fetched_rel
+        if idx == 5 and isinstance(sc.get("poll"), dict):
+            entry["poll"] = sc["poll"]
+        scenes_out.append(entry)
 
     episode = {
         "id": ep_id,
         "date": date_str,
+        "series_label": str(data.get("series_label", "IPL 2027 & CRICKET")).upper(),
         "title": str(data["title"]).strip()[:100],
         "description": str(data["description"]).strip(),
         "tags": [str(t).strip() for t in data.get("tags", [])][:15],
         "thumbnail_scene": 0,
+        "thumbnail_badge": str(data.get("thumbnail_badge", "IPL 2027 SHOCK!")).upper(),
         "thumbnail_headline": str(data.get("thumbnail_headline", data["title"])).upper(),
-        "thumbnail_subhead": str(data.get("thumbnail_subhead", "DAILY EXPLAINED")).upper(),
+        "thumbnail_subhead": str(data.get("thumbnail_subhead", "WATCH TILL END")).upper(),
         "sources": [str(s).strip() for s in data.get("sources", [])][:4],
+        "media_credits": media_credits,
         "scenes": scenes_out,
     }
 
-    ep_json = ep_dir / "episode.json"
-    ep_json.write_text(json.dumps(episode, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-
+    (ep_dir / "episode.json").write_text(
+        json.dumps(episode, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
     total_words = sum(len(s["narration"].split()) for s in scenes_out)
     print(f"  Created: {ep_dir} | Title: {episode['title']} | Words: {total_words}")
 
     if args.github_output:
         with open(args.github_output, "a", encoding="utf-8") as f:
             f.write(f"episode_dir={ep_dir.as_posix()}\n")
-
     return 0
 
 

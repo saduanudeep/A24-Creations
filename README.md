@@ -1,45 +1,51 @@
-# A24 Creations — Daily Current Affairs YouTube Shorts Pipeline
+# A24 Creations — Daily IPL & Cricket YouTube Shorts Pipeline
 
-Automated pipeline for turning **one trending India/global current affairs topic every day** into a crisp, simple, informative **45–60 second YouTube Short (`1080×1920`, 9:16)** with:
+Automated pipeline for turning **one trending IPL / Indian Cricket / World Cricket story every day** (priority: **IPL → Indian Cricket → World Cricket**) into a high-retention **45–58 second YouTube Short (`1080×1920`, 9:16)** with:
 
-- Studio-quality neural voiceover (**Edge TTS**, automatic **gTTS** fallback)
-- Exact word-level animated **amber-highlighted captions** positioned safely away from YouTube Shorts UI buttons
-- Smooth Ken Burns motion on cohesive dark-editorial visuals
-- Top progress bar, section badges, bold headlines, key stat chips, and source credits
-- Subtle royalty-free ambient newsroom pulse bed + loudness normalization (`-15 LUFS`)
-- Custom vertical thumbnail (`thumbnail.png`) + copy-paste `metadata.txt` (title, description, hashtags, tags, sources)
+- Consistent neural voiceover (`en-US-GuyNeural` at `+12%`, automatic fallback)
+- Dynamic `xfade` transitions (`slideleft`, `wipedown`, `smoothleft`, `zoomin`, `slideright`)
+- Word-synced **electric yellow `#FFD60A` pop-in captions** inside YouTube Shorts safe zones
+- Hook badge (`WATCH TILL END`), animated progress bar, dramatic gold-framed hook thumbnail, and Scene 6 **VS debate poll card**
+- Original royalty-free **118 BPM sports music bed** + synced SFX (hook boom, cut whooshes, stat pops)
+- Safe, YouTube-rules-compliant visuals (NO copyrighted broadcast clips!): optional **Pexels** royalty-free vertical B-roll video clips (`PEXELS_API_KEY`), free **Wikimedia Commons** CC photos with auto-attribution, and high-energy procedural broadcast cricket graphics
+- Satire-filtered live IPL & Cricket RSS feeds
 
 ## Project Structure
 
 ```text
 A24-Creations/
 ├── .github/workflows/
-│   ├── daily_short.yml       # Auto-runs daily at 8:00 AM IST (RSS + Gemini + render + push + upload)
-│   └── upload_short.yml      # Auto-uploads manually pushed episodes/*/output/short.mp4
+│   ├── daily_short.yml        # Auto-runs daily at 8:00 AM IST (RSS + Gemini + render + push + upload)
+│   └── upload_short.yml       # Auto-uploads manually pushed episodes/*/output/short.mp4
 ├── config/
-│   └── channel.json          # Branding, voice, 1080x1920 format, color palette
+│   └── channel.json           # Branding, voice, colors, SFX/music, clip duration limits
 ├── scripts/
-│   ├── auto_create_episode.py # Fetches trending India/world RSS + generates episode.json via Gemini
-│   ├── visual_generator.py    # Creates cohesive 9:16 dark-editorial scene visuals
-│   ├── generate_short.py      # Builds short.mp4, thumbnail.png, metadata.txt
-│   └── upload_youtube.py      # YouTube Data API v3 uploader (env-var CI or local OAuth)
+│   ├── auto_create_episode.py # Fetches IPL/Cricket RSS + writes Hinglish-English episode.json via Gemini
+│   ├── media_fetcher.py       # Optional Pexels royalty-free video clips + CC Wikimedia photos
+│   ├── visual_generator.py    # Cricket broadcast procedural visuals (stadium, VS, pitch, scoreboard, trophy)
+│   ├── audio_fx.py            # Royalty-free 118 BPM sports beat + boom/whoosh/chime SFX
+│   ├── generate_short.py      # Renders short.mp4, thumbnail.png, metadata.txt
+│   └── upload_youtube.py      # YouTube Data API v3 uploader (CI secrets or local OAuth)
 ├── episodes/
 │   └── YYYY-MM-DD_topic/
-│       ├── episode.json      # Script, scenes, badges, stats, SEO metadata
-│       ├── assets/           # 9:16 scene visuals
-│       └── output/           # Rendered short.mp4, thumbnail.png, metadata.txt
+│       ├── episode.json       # Script, scenes, badges, stats, poll card, SEO metadata
+│       ├── assets/            # 9:16 visuals & optional short royalty-free B-roll clips
+│       └── output/            # Rendered short.mp4, thumbnail.png, metadata.txt
 └── requirements.txt
 ```
 
 ## Automatic Daily 8:00 AM IST Generation
 
 [`.github/workflows/daily_short.yml`](.github/workflows/daily_short.yml) runs automatically every morning at **8:00 AM IST (`02:30 UTC`)**:
-1. Pulls trending India & world headlines from public RSS feeds (skipping already-covered stories)
-2. Uses the Gemini API to write a balanced, simple 45–60s 6-scene explainer script
-3. Generates 6 matching 9:16 dark-editorial visuals, renders `short.mp4`, `thumbnail.png`, and `metadata.txt`
+1. Pulls trending **IPL → Indian Cricket → World Cricket** headlines from RSS feeds (satire sites filtered, recent topics skipped)
+2. Uses Gemini (`gemini-3.5-flash-lite` / `gemini-3.8-flash`) to write a punchy Hinglish-flavored 45–58s script with hook + twist + VS debate poll
+3. Fetches safe royalty-free clips/photos (if available) + renders broadcast cricket graphics, `xfade` transitions, music & SFX
 4. Commits the episode to `main` and uploads it as **`private`** to YouTube Studio so you can review and tap Publish
 
-**One-time setup:** Create a free Gemini API key in [Google AI Studio](https://aistudio.google.com/apikey) and add it to GitHub (**Settings → Secrets and variables → Actions → New repository secret**) with name **`GEMINI_API_KEY`**.
+**GitHub Repository Secrets:**
+- `GEMINI_API_KEY` *(required)* — free from [Google AI Studio](https://aistudio.google.com/apikey)
+- `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET`, `YOUTUBE_REFRESH_TOKEN` *(required for auto-upload)*
+- `PEXELS_API_KEY` *(optional, free from [Pexels API](https://www.pexels.com/api/))* — enables real royalty-free vertical cricket stadium/ball B-roll video clips (strictly trimmed to ≤ 4.5s, muted)
 
 ## Quick Start
 

@@ -1,33 +1,50 @@
 {
   "channel_name": "A24 CREATIONS",
-  "tagline": "Daily Trending News • Simply Explained",
-  "language": "en",
+  "channel_niche": "IPL • INDIAN CRICKET • WORLD CRICKET",
+  "tagline": "Daily IPL & Cricket Updates • Facts • Debates",
+  "language": "en-IN",
   "voice": {
     "edge_voice": "en-US-GuyNeural",
-    "edge_rate": "+6%",
+    "edge_rate": "+12%",
+    "fallback_voices": [
+      "en-IN-PrabhatNeural",
+      "en-IN-NeerjaExpressiveNeural"
+    ],
     "fallback_gtts_tld": "co.in"
   },
   "video": {
     "width": 1080,
     "height": 1920,
     "fps": 30,
-    "max_duration_seconds": 59
+    "max_duration_seconds": 59,
+    "transition_duration": 0.28,
+    "max_stock_clip_seconds": 4.5
+  },
+  "audio": {
+    "enable_music": true,
+    "music_volume": 0.14,
+    "enable_sfx": true,
+    "sfx_volume": 0.42,
+    "music_bpm": 118
   },
   "theme": {
-    "bg": "#080D18",
-    "accent": "#F5B841",
-    "accent_secondary": "#38BDF8",
-    "danger": "#EF4444",
-    "text": "#F8FAFC",
+    "bg": "#060D1A",
+    "accent": "#FFD60A",
+    "accent_secondary": "#00E5FF",
+    "emerald": "#22C55E",
+    "danger": "#FF3B30",
+    "text": "#FFFFFF",
     "muted": "#CBD5E1"
   },
   "default_hashtags": [
     "#Shorts",
-    "#CurrentAffairs",
-    "#WorldNews",
-    "#NewsExplained",
-    "#DailyNews",
-    "#IndiaNews",
+    "#IPL2027",
+    "#IPLNews",
+    "#IndianCricket",
+    "#CricketShorts",
+    "#TeamIndia",
+    "#CricketFacts",
+    "#CricketControversy",
     "#A24Creations"
   ]
 }
