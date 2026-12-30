@@ -1,0 +1,79 @@
+{
+  "id": "2026-12-30_iran-guards-stranded-thailand-us-sanctions",
+  "date": "2026-12-30",
+  "title": "Why Iran Guards Were Stranded At Thailand Airport by US",
+  "description": "Discover why members of Iran's elite Islamic Revolutionary Guard Corps were left stranded at a Thailand airport after the US blocked flights. Learn how Washington's intervention sparked a major travel and diplomatic disruption in Asia. Follow for one simple daily news explainer.\n\n#Shorts #CurrentAffairs #NewsExplained #A24Creations #Iran #Thailand #USPolitics #Geopolitics #GlobalNews",
+  "tags": [
+    "Iran guards",
+    "Thailand airport",
+    "US intervention",
+    "Phuket airport chaos",
+    "IRGC stranded",
+    "US sanctions",
+    "Global news",
+    "Geopolitics explained"
+  ],
+  "thumbnail_scene": 0,
+  "thumbnail_headline": "IRAN GUARDS\nSTRANDED",
+  "thumbnail_subhead": "US BLOCKS FLIGHTS IN THAILAND",
+  "sources": [
+    "NDTV",
+    "The Times of India"
+  ],
+  "scenes": [
+    {
+      "image": "assets/scene_1.jpg",
+      "badge": "BREAKING EXPLAINED",
+      "badge_color": "danger",
+      "headline": "Guards Stranded\nIn Thailand",
+      "stat": "IRGC MEMBERS STUCK AT AIRPORT",
+      "narration": "Members of Iran's elite guard have found themselves stranded at a Thai airport following a sudden U.S. intervention.",
+      "zoom": "in"
+    },
+    {
+      "image": "assets/scene_2.jpg",
+      "badge": "WHAT HAPPENED",
+      "badge_color": "accent",
+      "headline": "Flights Blocked\nBy Washington",
+      "stat": "FLIGHTS BLOCKED BY US",
+      "narration": "Chaos erupted at Phuket airport after American officials stepped in and blocked specific flights, trapping the individuals.",
+      "zoom": "out"
+    },
+    {
+      "image": "assets/scene_3.jpg",
+      "badge": "THE TRIGGER",
+      "badge_color": "secondary",
+      "headline": "Targeting The\nElite Guard",
+      "stat": "IRANIAN MILITARY TARGETED",
+      "narration": "Top U.S. officials confirmed the intervention targeted members of the Iranian Revolutionary Guard Corps vacationing abroad.",
+      "zoom": "in"
+    },
+    {
+      "image": "assets/scene_4.jpg",
+      "badge": "GLOBAL REACTION",
+      "badge_color": "danger",
+      "headline": "Videos Spark\nIntense Debate",
+      "stat": "VIDEOS GO VIRAL ONLINE",
+      "narration": "Videos capturing the airport chaos quickly went viral, showing top Trump aides sharing footage of the surprising standoff.",
+      "zoom": "out"
+    },
+    {
+      "image": "assets/scene_5.jpg",
+      "badge": "WHY IT MATTERS",
+      "badge_color": "accent",
+      "headline": "Rising Tensions\nWorldwide",
+      "stat": "GLOBAL DIPLOMACY STRAINED",
+      "narration": "This unusual incident highlights escalating global tensions and shows how far Washington is willing to reach across borders.",
+      "zoom": "in"
+    },
+    {
+      "image": "assets/scene_6.jpg",
+      "badge": "WHAT NEXT",
+      "badge_color": "secondary",
+      "headline": "More Actions\nExpected Soon",
+      "stat": "WATCH FOR NEW SANCTIONS",
+      "narration": "Watch for how Tehran responds to this travel disruption. Follow for one simple daily news explainer.",
+      "zoom": "out"
+    }
+  ]
+}
