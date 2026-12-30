@@ -307,6 +307,7 @@ def main() -> int:
             scene_num=idx + 1,
             prefer_video=prefer_video,
             used_urls=used_urls,
+            badge_color=badge_color,
         )
         if credit:
             media_credits.append(credit)
