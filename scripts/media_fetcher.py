@@ -3,11 +3,12 @@
 YouTube-rules-safe royalty-free media fetcher for A24 Creations Cricket Shorts.
 
 Sources (ZERO copyrighted IPL/BCCI/Star/JioCinema/ICC broadcast footage):
-1. Pexels API (optional — if PEXELS_API_KEY env var is set):
-   - Vertical (9:16) royalty-free cricket / stadium / crowd video clips
-     (capped to max_clip_seconds, muted for clean voiceover + music mix).
-   - Royalty-free high-res vertical photos.
-2. Wikimedia Commons API (no API key required):
+1. Pixabay API (optional — instant free key via PIXABAY_API_KEY env var):
+   - Royalty-free cricket / stadium / crowd MP4 video clips (capped to max_clip_seconds, muted).
+   - Royalty-free high-res photos.
+2. Pexels API (optional — if PEXELS_API_KEY env var is set):
+   - Vertical (9:16) royalty-free cricket / stadium / crowd video clips.
+3. Wikimedia Commons API (no API key required):
    - Public-domain / Creative Commons cricket stadium & player editorial photos
      (attribution is automatically returned and written into output/metadata.txt).
 """
@@ -132,6 +133,66 @@ def fetch_wikimedia_photo(query: str, out_jpg: Path, skip_urls: set[str] | None 
     return None
 
 
+def fetch_pixabay_video(query: str, out_mp4: Path, api_key: str) -> str | None:
+    """Download a royalty-free cricket/stadium MP4 video clip from Pixabay (instant free key)."""
+    params = urllib.parse.urlencode(
+        {"key": api_key, "q": query, "video_type": "film", "per_page": 6, "safesearch": "true"}
+    )
+    url = f"https://pixabay.com/api/videos/?{params}"
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    try:
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        for hit in data.get("hits", []):
+            if hit.get("duration", 0) < 3:
+                continue
+            vids = hit.get("videos") or {}
+            # Prefer medium/small HD stream for fast downloads & clean Shorts scaling
+            chosen = vids.get("medium") or vids.get("large") or vids.get("small")
+            if not chosen or not chosen.get("url"):
+                continue
+            out_mp4.parent.mkdir(parents=True, exist_ok=True)
+            dl_req = urllib.request.Request(chosen["url"], headers={"User-Agent": USER_AGENT})
+            with urllib.request.urlopen(dl_req, timeout=30) as vresp:
+                out_mp4.write_bytes(vresp.read())
+            if out_mp4.stat().st_size > 50_000:
+                author = hit.get("user", "Pixabay")
+                return f"Video clip: {author} / Pixabay (royalty-free)"
+    except Exception:
+        return None
+    return None
+
+
+def fetch_pixabay_photo(query: str, out_jpg: Path, api_key: str) -> str | None:
+    """Download a royalty-free photo from Pixabay and grade it 9:16."""
+    params = urllib.parse.urlencode(
+        {"key": api_key, "q": query, "image_type": "photo", "per_page": 6, "safesearch": "true"}
+    )
+    url = f"https://pixabay.com/api/?{params}"
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    try:
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        for hit in data.get("hits", []):
+            dl_url = hit.get("largeImageURL") or hit.get("webformatURL")
+            if not dl_url:
+                continue
+            tmp_path = out_jpg.with_suffix(".dl")
+            dl_req = urllib.request.Request(dl_url, headers={"User-Agent": USER_AGENT})
+            with urllib.request.urlopen(dl_req, timeout=20) as iresp:
+                tmp_path.write_bytes(iresp.read())
+            if tmp_path.stat().st_size < 25_000:
+                tmp_path.unlink(missing_ok=True)
+                continue
+            _grade_and_crop_to_vertical(tmp_path, out_jpg)
+            tmp_path.unlink(missing_ok=True)
+            author = hit.get("user", "Pixabay")
+            return f"Photo: {author} / Pixabay (royalty-free)"
+    except Exception:
+        return None
+    return None
+
+
 def try_fetch_scene_media(
     query: str,
     assets_dir: Path,
@@ -141,22 +202,37 @@ def try_fetch_scene_media(
 ) -> tuple[str | None, str | None]:
     """
     Attempt to fetch safe royalty-free media for a scene.
+    Priority: Pixabay (instant free key) -> Pexels -> Wikimedia Commons (no key).
     Returns (relative_asset_path, attribution_credit) or (None, None).
     """
     if not query or not query.strip():
         return None, None
 
+    pixabay_key = os.environ.get("PIXABAY_API_KEY", "").strip()
     pexels_key = os.environ.get("PEXELS_API_KEY", "").strip()
-    if prefer_video and pexels_key:
-        clip_path = assets_dir / f"clip_{scene_num}.mp4"
-        credit = fetch_pexels_video(query, clip_path, pexels_key)
-        if credit:
-            return f"assets/clip_{scene_num}.mp4", credit
 
-    # Free CC / public-domain Wikimedia Commons photo fallback (editorial players & stadiums)
+    if prefer_video:
+        if pixabay_key:
+            clip_path = assets_dir / f"clip_{scene_num}.mp4"
+            credit = fetch_pixabay_video(query, clip_path, pixabay_key)
+            if credit:
+                return f"assets/clip_{scene_num}.mp4", credit
+        if pexels_key:
+            clip_path = assets_dir / f"clip_{scene_num}.mp4"
+            credit = fetch_pexels_video(query, clip_path, pexels_key)
+            if credit:
+                return f"assets/clip_{scene_num}.mp4", credit
+
+    # Free CC / public-domain Wikimedia Commons photo first for named cricket players/stadiums
     photo_path = assets_dir / f"photo_{scene_num}.jpg"
     credit = fetch_wikimedia_photo(query, photo_path, skip_urls=used_urls)
     if credit:
         return f"assets/photo_{scene_num}.jpg", credit
+
+    # Pixabay photo fallback for generic queries if Wikimedia had no match
+    if pixabay_key:
+        credit = fetch_pixabay_photo(query, photo_path, pixabay_key)
+        if credit:
+            return f"assets/photo_{scene_num}.jpg", credit
 
     return None, None

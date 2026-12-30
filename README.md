@@ -45,7 +45,8 @@ A24-Creations/
 **GitHub Repository Secrets:**
 - `GEMINI_API_KEY` *(required)* — free from [Google AI Studio](https://aistudio.google.com/apikey)
 - `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET`, `YOUTUBE_REFRESH_TOKEN` *(required for auto-upload)*
-- `PEXELS_API_KEY` *(optional, free from [Pexels API](https://www.pexels.com/api/))* — enables real royalty-free vertical cricket stadium/ball B-roll video clips (strictly trimmed to ≤ 4.5s, muted)
+- `PIXABAY_API_KEY` *(optional, instant free key from [Pixabay API Docs](https://pixabay.com/api/docs/))* — enables real royalty-free cricket stadium/ball B-roll video clips & photos (strictly trimmed to ≤ 4.5s, muted)
+- `PEXELS_API_KEY` *(optional alternative from [Pexels API](https://www.pexels.com/api/))*
 
 ## Quick Start
 
