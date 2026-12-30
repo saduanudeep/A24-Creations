@@ -198,8 +198,14 @@ def fetch_wikipedia_photo(
             (data.get("query") or {}).get("pages", {}).values(),
             key=lambda p: p.get("index", 99),
         )
+        q_tokens = [tok for tok in query.lower().split() if len(tok) >= 3 and tok not in ("cricket", "india", "indian", "stadium", "cricketer", "ipl", "team", "match", "the", "and")]
         for p in pages:
             title = p.get("title", "")
+            title_l = title.lower()
+            if title_l in ("cricket", "india national cricket team", "indian premier league"):
+                continue
+            if q_tokens and not any(tok in title_l for tok in q_tokens):
+                continue
             orig = p.get("original") or {}
             th = p.get("thumbnail") or {}
             dl_url = orig.get("source") or th.get("source")

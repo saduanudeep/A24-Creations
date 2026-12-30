@@ -211,7 +211,7 @@ Return ONLY valid JSON matching this EXACT schema:
       "stat": "UPPERCASE KEY FACT (<=32 chars)",
       "narration": "Fast, punchy Hinglish-English spoken narration.",
       "visual_mood": "versus",
-      "stock_query": "short safe photo/video search (e.g. 'Hardik Pandya cricket' or 'cricket stadium floodlights')",
+      "stock_query": "EXACT Wikipedia player or stadium name mentioned in this scene (e.g. 'Tilak Varma' or 'Wankhede Stadium'), or empty string '' to use broadcast graphics",
       "prefer_video": false,
       "zoom": "in"
     }}
@@ -222,9 +222,10 @@ Allowed values:
 - `badge_color`: "danger" | "accent" | "secondary" | "emerald"
 - `visual_mood`: "versus" | "stadium" | "pitch" | "scoreboard" | "radar" | "globe" | "trophy"
 - `zoom`: "in" | "out"
-- `prefer_video`: set `true` on Scene 2 or Scene 4 for generic stadium/ball/crowd B-roll (`stock_query` should be generic like `"cricket stadium night"`, `"cricket ball pitch"`, `"cricket crowd"` when `prefer_video` is true).
+- `stock_query`: NEVER write generic phrases like 'Indian cricketer batting' (that returns random players). Use ONLY the exact full name of a player/stadium discussed in that scene, or `""` to show our clean broadcast graphic.
+- `prefer_video`: set `false` unless you have a generic stadium/crowd query.
 - On Scene 6 ONLY, include `"poll": {{"left": "1. OPTION A", "right": "2. OPTION B"}}` (short <=16 chars each) matching your debate question!
-- `scenes`: EXACTLY 6 scenes. Every `headline` must be 2 short punchy lines (max ~20 chars per line).
+- `scenes`: EXACTLY 6 scenes. Write 20–25 spoken words per scene so total narration hits **125–145 words** (45–56 seconds!). Every `headline` must be 2 short punchy lines (max ~20 chars per line).
 """
 
 
@@ -233,7 +234,7 @@ def validate_episode(data: dict[str, Any]) -> None:
     if len(scenes) != 6:
         raise ValueError(f"Expected 6 scenes, got {len(scenes)}")
     total_words = sum(len(str(s.get("narration", "")).split()) for s in scenes)
-    if total_words < 85 or total_words > 185:
+    if total_words < 105 or total_words > 185:
         raise ValueError(f"Unexpected narration word count: {total_words} (target 125-145)")
 
 
